@@ -5,3 +5,5 @@ Written remotely for a colleague based on the other libraries for BlueROV2 Navig
 2. Max Current Sensing: 100 A (non-continuous)
 3. Voltage Sense Output: 11.0 V/V
 4. Current Sense Output: 37.8788 A/V (offset by 0.330 V)
+
+[PSM Schematic](docs/PSM-ELEC-PCB-R2.pdf)
