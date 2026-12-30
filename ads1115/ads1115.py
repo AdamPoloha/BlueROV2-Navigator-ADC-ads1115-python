@@ -51,8 +51,17 @@ class ADS1115:
 
         # wait for conversion to complete (860 conversions/second)
         time.sleep(DELAY_MEASURE)
-        while int.from_bytes(self._bus.read_i2c_block_data(_address, POINTER_CONVERSION, 2), 'big', signed=True) & (1 << 15):
-            continue
+        #while int.from_bytes(self._bus.read_i2c_block_data(_address, POINTER_CONVERSION, 2), 'big', signed=True) & (1 << 15):
+        while True:
+            twobytes = self._bus.read_i2c_block_data(_address, POINTER_CONVERSION, 2)
+            hx = twobytes[0]
+            if hx > 127:
+                hx = hx - 256
+            resint = (hx * 256) + twobytes[1]
+            if resint & (1 << 15):
+                continue
+            else:
+                break
 
         # read conversion register data
         data = self._read_data()
@@ -64,12 +73,20 @@ class ADS1115:
     # return: None
     def _write_config(self, config):
         # data is sent MSB first
-        data = list(config.to_bytes(2, 'big'))
-        self._bus.write_i2c_block_data(_address, POINTER_CONFIG, data)
+        #data = list(config.to_bytes(2, 'big'))
+        b1 = config % 256
+        b0 = config - b1
+        b0 = config // 256
+        configbytes = [b0,b1]
+        self._bus.write_i2c_block_data(_address, POINTER_CONFIG, configbytes)
 
     # read the conversion data register
     # return: conversion register data as signed 16 bit integer
     def _read_data(self):
         data = self._bus.read_i2c_block_data(_address, POINTER_CONVERSION, 2)
         # convert 2 byte data into signed 16 bit integer
-        return int.from_bytes(data, 'big', signed=True)
+        #return int.from_bytes(data, 'big', signed=True)
+        hx = data[0]
+        if hx > 127:
+            hx = hx - 256
+        return (hx * 256) + data[1]
